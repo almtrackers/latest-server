@@ -31,8 +31,8 @@ public class RobocallRetryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RobocallRetryManager.class);
 
-    private static final int RETRY_INTERVAL_MINUTES = 2;
-    // private static final int MAX_RETRY_ATTEMPTS = 3; // Optional limit, currently disabled
+    private static final int RETRY_INTERVAL_MINUTES = 5;
+    private static final int MAX_RETRY_ATTEMPTS = 3; // Optional limit, currently disabled
 
     private final Storage storage;
     private final Provider<NotificatorRobocall> notificatorRobocallProvider;
@@ -71,12 +71,12 @@ public class RobocallRetryManager {
             }
 
             // Remove max retry check for infinite retry until success
-            /*
+            
             if (robocallLog.getRetryCount() >= MAX_RETRY_ATTEMPTS) {
                 LOGGER.info("Max retry attempts reached for rc_id: {}", rcId);
                 return;
             }
-            */
+            
 
             Calendar calendar = Calendar.getInstance();
             calendar.add(Calendar.MINUTE, RETRY_INTERVAL_MINUTES);
@@ -111,11 +111,8 @@ public class RobocallRetryManager {
             ),
             new Condition.Equals("callStatus", "failed")
         ),
-        new Condition.Or(
-            new Condition.Equals("callStatus", "no-answer"),
-            new Condition.Equals("callStatus", "busy")
-        )
-    )
+            new Condition.Equals("callStatus", "no-answer")
+            )
 )
             ));
 
@@ -123,7 +120,6 @@ public class RobocallRetryManager {
                 try {
                     LOGGER.info("Processing retry for rc_id: {}, attempt: {}",
                             robocallLog.getRcId(), robocallLog.getRetryCount());
-
                     robocallLog.setNextRetryAt(null);
                     storage.updateObject(robocallLog, new Request(
                             new Columns.Include("nextRetryAt"),

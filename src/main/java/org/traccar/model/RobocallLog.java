@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;;
+import jakarta.persistence.TemporalType;
 import java.util.Date;
 import org.traccar.storage.StorageName;
 @StorageName("tc_robocall_logs")
